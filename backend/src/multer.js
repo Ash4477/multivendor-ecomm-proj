@@ -1,4 +1,8 @@
 import multer from "multer";
+import fs from "node:fs";
+
+// The uploads folder is git-ignored, so create it on a fresh server
+fs.mkdirSync("uploads", { recursive: true });
 
 const storage = multer.diskStorage({
   destination: function (req, res, cb) {

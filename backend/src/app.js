@@ -23,12 +23,26 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+// Allowed frontends: localhost for dev plus any comma-separated origins in CORS_ORIGIN
+const allowedOrigins = [
+  "http://localhost:5173",
+  ...(process.env.CORS_ORIGIN || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
+];
+
+// Needed so secure cookies work behind Render's proxy
+app.set("trust proxy", 1);
+
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://54.147.135.163:3000"],
+    origin: allowedOrigins,
     credentials: true,
   })
 );
+
+app.get("/", (req, res) => res.send("Zayro API is running"));
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
 //config
