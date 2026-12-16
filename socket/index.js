@@ -6,7 +6,13 @@ import cors from "cors";
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  cors: {
+    origin: process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim())
+      : "*",
+  },
+});
 
 app.use(cors());
 app.use(express.json());
@@ -54,7 +60,9 @@ io.on("connection", (socket) => {
       messages[receiverId].push(message);
     }
 
-    io.to(receiver.socketId).emit("getMessage", message);
+    if (receiver) {
+      io.to(receiver.socketId).emit("getMessage", message);
+    }
   });
 
   socket.on("messageSeen", ({ senderId, receiverId, messageId }) => {
