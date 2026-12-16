@@ -7,7 +7,7 @@ import User from "../models/user.js";
 import sendMail from "../utils/sendMail.js";
 import ErrorHandler from "../utils/ErrorHandler.js";
 import catchAsyncErrors from "../middlewares/catchAsyncErrors.js";
-import { sendUserToken } from "../utils/jwtToken.js";
+import { sendUserToken, crossSiteCookie } from "../utils/jwtToken.js";
 import { isUserAuthenticated } from "../middlewares/auth.js";
 
 const router = express.Router();
@@ -46,7 +46,7 @@ router.post("/", upload.single("file"), async (req, res, next) => {
 
   const activationToken = createActivationToken(user);
 
-  const activationUrl = `http://localhost:5173/activation/${activationToken}`;
+  const activationUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/activation/${activationToken}`;
 
   try {
     await sendMail({
@@ -125,8 +125,9 @@ router.post(
   catchAsyncErrors(async (req, res, next) => {
     try {
       res.cookie("token", null, {
-        expiresIn: new Date(Date.now()),
+        expires: new Date(Date.now()),
         httpOnly: true,
+        ...crossSiteCookie,
       });
 
       res.status(201).json({ success: true, message: "Log out successfull!" });

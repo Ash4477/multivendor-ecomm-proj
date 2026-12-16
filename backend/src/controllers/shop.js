@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import upload from "../multer.js";
 import Shop from "../models/shop.js";
 import sendMail from "../utils/sendMail.js";
-import { sendShopToken } from "../utils/jwtToken.js";
+import { sendShopToken, crossSiteCookie } from "../utils/jwtToken.js";
 import ErrorHandler from "../utils/ErrorHandler.js";
 import catchAsyncErrors from "../middlewares/catchAsyncErrors.js";
 import { isShopAuthenticated } from "../middlewares/auth.js";
@@ -46,7 +46,7 @@ router.post("/", upload.single("file"), async (req, res, next) => {
 
     const activationToken = createActivationToken(shop);
 
-    const activationUrl = `http://localhost:5173/shops/activation/${activationToken}`;
+    const activationUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/shops/activation/${activationToken}`;
 
     try {
       await sendMail({
@@ -132,8 +132,9 @@ router.post(
   catchAsyncErrors(async (req, res, next) => {
     try {
       res.cookie("shop_token", null, {
-        expiresIn: new Date(Date.now()),
+        expires: new Date(Date.now()),
         httpOnly: true,
+        ...crossSiteCookie,
       });
 
       res.status(201).json({ success: true, message: "Log out successfull!" });
